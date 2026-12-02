@@ -1,47 +1,50 @@
-# OpenClaw trading-skill integration
+# ChatGPT-controlled OpenClaw trading-skill integration
 
 ## Purpose
 
-This contract describes how OpenClaw may observe the existing local `TRADING-AI-UNIVERSE` service through the candidate skill at `skills/trading-universe-openclaw/SKILL.md`. It does not move the trading engine into this registry and does not create another controller.
+This registry stores a reviewed policy candidate for the existing `TRADING-AI-UNIVERSE` engine. It does not contain the trading engine, exchange credentials, project source, or account data.
 
 ## Authority model
 
-- OpenClaw remains the only central controller for the local integration.
-- `TRADING-AI-UNIVERSE` remains the owner of market-data adapters, opportunity analysis, risk evaluation, and its own runtime state.
-- The registry is a read-only source of reviewed skill metadata and artifacts.
-- DeepSeek or any future worker is subordinate to OpenClaw and receives no exchange credentials or authority to change risk policy.
+- **ChatGPT is the sole central controller** and owns all decisions and command issuance.
+- **OpenClaw is a subordinate executor** that runs only one exact tool selected by ChatGPT through the authenticated Termux bridge and Gateway `/tools/invoke`.
+- OpenClaw agent/model turns, autonomous strategy selection, heartbeat trading, cron trading, and independent sub-agent authority are disabled for this integration.
+- `TRADING-AI-UNIVERSE` owns market data, strategy evaluation, risk policy, portfolio state, and execution authorization.
+- The registry is a read-only source of public reviewed metadata. It is not a runtime or permission grant.
 
 ## Runtime boundary
 
-The only documented API origin is `http://127.0.0.1:8000`. The candidate skill permits HTTP GET requests only. It must not bind or expose the API to a LAN, public interface, reverse proxy, or tunnel.
+The local services are loopback-only:
+- Trading API: `http://127.0.0.1:8000`
+- OpenClaw Gateway: `http://127.0.0.1:18789`
+- Termux bridge MCP: `http://127.0.0.1:8787/mcp`
 
-Permitted route groups and the private-account opt-in requirement are defined in `openclaw.contract.json`. All order mutation, paper-ledger mutation, risk-policy mutation, shell execution, arbitrary code execution, and direct KuCoin REST calls are denied.
+OpenClaw calls the bridge as `termux_bridge`; ChatGPT invokes exact tool names through the Gateway. The Gateway's local tool policy remains authoritative. Never expose these local services through a public interface or unauthenticated tunnel.
 
 ## Current implementation facts
 
-The local trading API currently documents:
-- Public KuCoin Spot market-data routes.
-- Public KuCoin Futures market-data routes.
-- A read-only opportunity scan.
-- Optional signed, read-only KuCoin Futures account and position reads.
-- No live order submission route.
+The bridge has typed KuCoin Classic Spot/Margin/Futures order tools with local enablement, account-mode checks, market-specific API scopes, credential mode 600, per-market size caps, exact per-action confirmation, and hard withdrawal/transfer permission rejection. The local Trading API has public Spot/Futures market data, opportunity scanning, and a deterministic RiskGate.
 
-The API status response reports the execution engine as backtest-only and live trading as disabled. Therefore this candidate skill is intentionally observation-only. It must never claim that a real or simulated order was submitted.
-
-## Activation procedure
-
-1. Fetch only an approved catalog record from the registry.
-2. Verify its immutable source revision and SHA-256 digest.
-3. Review the skill content locally and validate every referenced route against the running API's OpenAPI document.
-4. Confirm the OpenClaw gateway is loopback-only and authenticated.
-5. Confirm the local OpenClaw tool policy allows only the intended local GET requests.
-6. Install and enable the skill manually in the local OpenClaw workspace.
-7. Test only health and read-only market-data calls. Do not send test orders.
-
-A registry record in `discovered` or `under_review` state is not installable under the consumer contract. Publishing this file does not itself activate anything.
+**The live execution path is not yet complete:** the Trading API RiskGate currently reports simulation-only decisions and is not yet wired as a mandatory authorization step before KuCoin order writes. Therefore:
+- Private account and market-data reads may be used for observation when locally enabled.
+- Live place/cancel/amend tools remain blocked in this skill.
+- No live order may be issued through an alternate path to bypass the RiskGate.
+- The 2.69 USDT demo Futures balance and 1 USDT demo drawdown limit are not live-account risk limits.
 
 ## Credential and financial safety
 
-KuCoin credentials remain inside the local trading runtime. Never put keys, tokens, balances, private account responses, local environment files, or logs into this repository. Withdrawals, transfers, deposits, wallet movement, Earn, borrowing, repayment, leverage changes, account-mode changes, and all order mutations remain prohibited by this skill.
+KuCoin credentials remain inside the local trading runtime and bridge. Never put keys, tokens, balances, private account responses, local environment files, or logs into this repository.
 
-If the operator requests live order execution, stop and report that a verified live execution API is not present in the inspected local implementation. Do not bypass the local API by calling KuCoin directly.
+Permanent prohibitions: withdrawals, transfers (including internal/sub-account transfers), deposits, wallet movement, Earn, borrowing, repayment, leverage changes, and account-mode changes.
+
+## Activation procedure
+
+1. Fetch only an approved catalog record.
+2. Verify immutable source revision and SHA-256 digest.
+3. Review the skill and consumer contract locally.
+4. Confirm the local OpenClaw Gateway is authenticated and bound to loopback.
+5. Configure the bridge using the guarded local tool; verify the Streamable HTTP MCP probe.
+6. Enable only the approved read-only tool set.
+7. Keep order-write tools blocked until the Trading API risk-authorization endpoint, account/equity ledger, daily-loss and drawdown controls, kill switch, and Bridge pre-order authorization are implemented and tested end to end.
+
+A registry record in `discovered` or `under_review` state is not installable. Publishing this file does not install or activate anything.
