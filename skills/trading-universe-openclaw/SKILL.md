@@ -43,30 +43,18 @@ Bridge read tools:
 
 Private account data remains local. Return only the minimum fields needed for ChatGPT's decision; never write balances, positions, fills, fees, or account responses to this registry, public issue comments, telemetry, or another project.
 
-## Conditional live execution — Futures only
+## Live trading writes — blocked
 
-The Bridge-to-Risk-Gate path is implemented and covered by bridge tests. The Trading API evaluates the account, market quality, current positions, persistent risk ledger, and exact order intent, then issues a short-lived HMAC permit. The bridge verifies issuer, audience, expiry, signature, nonce, and every order field before sending the KuCoin request.
+The Trading API contains a live risk-authorization endpoint, but the current GitHub bridge branch does **not** yet call that endpoint before KuCoin order submission. The published `lib/kucoin-trading.mjs` path still submits after local account/permission/size checks; it does not yet verify a short-lived HMAC permit bound to the exact order. Therefore the bridge is not yet safely integrated end to end.
 
-ChatGPT may issue these exact tools only after checking that the live runtime is enabled:
-- `termux_bridge__kucoin_place_order`: **FUTURES MARKET entry only**, with UNIT contracts, ISOLATED margin, ONE_WAY/BOTH position side, integer leverage, stop loss, take profit, and UUID `clientOid`.
-- `termux_bridge__kucoin_cancel_order`: **regular Futures orders only**; verify the exact order ID first. Cancellation acknowledgement is not proof of cancellation; reconcile order status.
+Blocked:
+- `termux_bridge__kucoin_place_order`
+- `termux_bridge__kucoin_cancel_order`
+- `termux_bridge__kucoin_amend_spot_order`
 
-For each command ChatGPT supplies `confirm_live=true`; this is the explicit machine command flag, not a request for a separate user approval on every trade. OpenClaw must not choose the trade or change its parameters.
+Do not invoke these tools directly or through an alternate path. The Bridge-to-Risk-Gate adapter must be committed to the bridge branch, verified against the Trading API permit contract, and tested for approved, denied, expired, replayed, and mismatched permits before this skill can expand write permissions.
 
-Before any order call, ChatGPT must verify:
-1. Trading API `GET /v1/execution/status` reports `permit_issuance_enabled=true`.
-2. Bridge live switch is enabled and a positive Futures order-size cap is configured.
-3. The Trading API has the dedicated intended KuCoin credential file, mode 0600, Classic Futures profile, matching local API token/shared secret, complete risk limits, and both risk-policy and equity-baseline confirmation flags.
-4. The API returns a valid signed permit for the exact order. The bridge independently verifies it before exchange submission.
-
-If any check is false, missing, stale, unavailable, or mismatched, do not call an alternate endpoint or bypass the gate. The Bridge and Trading API switches are currently false/incomplete, so **live execution is currently unavailable**.
-
-## Blocked markets and actions
-
-- Spot and Margin order entry remain blocked until separate market-specific Risk Gates are implemented and tested.
-- Spot amendment `termux_bridge__kucoin_amend_spot_order` remains blocked.
-- No paper order submission through this skill.
-- No autonomous strategy loop, heartbeat trading, cron trading, or sub-agent delegation.
+The current local runtime is also fail-closed: Bridge live switch is false, Futures size cap is unset, Trading API live switch is false, dedicated credential path/profile and risk limits are unset, and both risk-policy/equity-baseline confirmations are false.
 
 ## Permanent financial prohibitions
 
