@@ -25,7 +25,7 @@ OpenClaw calls the bridge as `termux_bridge`; ChatGPT invokes exact tool names t
 
 The bridge has typed KuCoin Classic Spot/Margin/Futures order tools with local enablement, account-mode checks, market-specific API scopes, credential mode 600, per-market size caps, exact per-action confirmation, and hard withdrawal/transfer permission rejection. The local Trading API has public Spot/Futures market data, opportunity scanning, and a deterministic RiskGate.
 
-**The live execution path is not yet complete:** the Trading API RiskGate currently reports simulation-only decisions and is not yet wired as a mandatory authorization step before KuCoin order writes. Therefore:
+**The live execution path is not yet enabled:** the Trading API now issues short-lived HMAC permits for Futures, and the Bridge adapter is being wired to verify those permits before submitting combined TP/SL orders. End-to-end bridge tests and dedicated demo-account configuration are still pending. Therefore:
 - Private account and market-data reads may be used for observation when locally enabled.
 - Live place/cancel/amend tools remain blocked in this skill.
 - No live order may be issued through an alternate path to bypass the RiskGate.
@@ -45,6 +45,6 @@ Permanent prohibitions: withdrawals, transfers (including internal/sub-account t
 4. Confirm the local OpenClaw Gateway is authenticated and bound to loopback.
 5. Configure the bridge using the guarded local tool; verify the Streamable HTTP MCP probe.
 6. Enable only the approved read-only tool set.
-7. Keep order-write tools blocked until the Trading API risk-authorization endpoint, account/equity ledger, daily-loss and drawdown controls, kill switch, and Bridge pre-order authorization are implemented and tested end to end.
+7. Keep order-write tools blocked until Bridge permit-verification tests pass and a dedicated demo credential file, explicit risk limits, initial equity baseline, daily-loss/drawdown controls, and kill-switch state are locally verified.
 
 A registry record in `discovered` or `under_review` state is not installable. Publishing this file does not install or activate anything.
