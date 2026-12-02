@@ -1,8 +1,6 @@
 # AI-SKILLS-INTELLIGENCE
 
-**A governed, security-first registry for reusable AI skills.**
-
-This repository discovers skill metadata, records immutable provenance, evaluates licensing and security evidence, detects duplicates, and publishes an approved catalog. It is designed to serve multiple independent projects through a **read-only catalog contract**.
+**A governed, security-first registry for reusable AI skills.** This repository discovers skill metadata, records immutable provenance, evaluates licensing and security evidence, detects duplicates, and publishes an approved catalog. It is designed to serve independent projects through a **read-only catalog contract**.
 
 ## What this repository is — and is not
 
@@ -14,7 +12,7 @@ This repository discovers skill metadata, records immutable provenance, evaluate
 
 ## Consumers
 
-ORION and FLIRA may consume the same approved catalog independently. The integration contract is documented in [integrations/README.md](integrations/README.md).
+ORION, FLIRA, and OpenClaw may consume approved public metadata independently, subject to their own consumer contracts. The OpenClaw trading-skill contract is documented in [integrations/openclaw.md](integrations/openclaw.md). This does not imply that any consumer has already installed or activated a skill.
 
 **Data boundary:** consumers may fetch approved public metadata and, only where licensing permits, the reviewed skill artifact. Consumers must never upload project files, prompts, customer data, logs, environment variables, credentials, private source code, database exports, or runtime memory to this registry. No consumer telemetry is required.
 
@@ -41,6 +39,7 @@ A failed, missing, or unknown gate blocks approval. Review evidence is metadata;
 - `schemas/`: machine-readable record contract.
 - `policies/`: approval and security invariants.
 - `integrations/`: consumer isolation and read-only integration contracts.
+- `skills/`: candidate skill artifacts; candidates are not trusted or executable by default.
 - `scripts/`: standard-library validators and secret hygiene checks.
 - `.github/workflows/`: read-only CI checks.
 
