@@ -45,9 +45,9 @@ Private account data must remain local. Summarize only the minimum information n
 
 ## Trading write permissions — blocked pending Risk Gate integration
 
-The bridge contains typed KuCoin Classic order tools, but the local `TRADING-AI-UNIVERSE` RiskGate currently reports simulation-only decisions and has no verified live order route. Therefore this skill **does not authorize live writes yet**.
+The local `TRADING-AI-UNIVERSE` RiskGate now exposes a Futures authorization endpoint that evaluates the account, market, risk ledger, and exact order intent before issuing a short-lived HMAC permit. The bridge adapter is being wired to verify that permit and submit a combined Futures TP/SL order. The end-to-end bridge tests and dedicated demo-account configuration are not yet complete. Therefore this skill **does not authorize live writes yet**.
 
-Blocked until a verified, tested Trading API risk-authorization path is integrated:
+Blocked until the Bridge-to-Risk-Gate permit flow passes end-to-end tests and the dedicated demo-account risk policy is explicitly configured:
 - `termux_bridge__kucoin_place_order`
 - `termux_bridge__kucoin_cancel_order`
 - `termux_bridge__kucoin_amend_spot_order`
