@@ -5,25 +5,28 @@
   "skills": [
     {
       "id": "trading-universe-openclaw",
-      "name": "Trading Universe OpenClaw Control",
-      "description": "Read-only OpenClaw skill candidate for observing the local TRADING-AI-UNIVERSE API and KuCoin Spot/Futures market data. It cannot submit or mutate orders, execute code, or change risk policy.",
+      "name": "Trading Universe — ChatGPT Controller / OpenClaw Executor",
+      "description": "ChatGPT-controlled OpenClaw execution contract for local TRADING-AI-UNIVERSE observations. Private reads are gated locally; live order writes remain blocked until the Trading API Risk Gate is wired and verified.",
       "category": "orchestration",
       "tags": [
-        "openclaw",
+        "chatgpt-controller",
+        "openclaw-executor",
+        "no-autonomy",
         "trading",
         "kucoin",
         "spot",
         "futures",
         "market-data",
-        "read-only",
-        "risk-observation"
+        "private-read",
+        "risk-gate",
+        "loopback-only"
       ],
       "source": {
         "url": "https://github.com/h0596999198-art/AI-SKILLS-INTELLIGENCE",
         "path": "skills/trading-universe-openclaw/SKILL.md"
       },
-      "revision": "d167400b7b8eff4d4dc829fa6ee96c6452bec0e5",
-      "content_sha256": "b97cf6131b62f1b945202f08e523eaf6745cb15d38307fa3e5045fa581e46703",
+      "revision": "230e173d67ab5ecc8cce40fcb8a568a04758ef98",
+      "content_sha256": "020dc4a7736bc59345fccb0b847e5f7768e56a5c37bdfc0adb56b3c92bf24e1f",
       "status": "discovered"
     }
   ]
