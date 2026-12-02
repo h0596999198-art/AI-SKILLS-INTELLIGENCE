@@ -6,7 +6,7 @@
     {
       "id": "trading-universe-openclaw",
       "name": "Trading Universe — ChatGPT Controller / OpenClaw Executor",
-      "description": "ChatGPT-controlled OpenClaw executor candidate for TRADING-AI-UNIVERSE. The Futures HMAC Risk Gate permit path is implemented and bridge-tested; live execution remains disabled until dedicated account credentials, profile, order cap, and all risk limits are configured and confirmed locally.",
+      "description": "ChatGPT-controlled OpenClaw observation candidate for TRADING-AI-UNIVERSE. The Trading API has a risk-authorization endpoint, but the published bridge order writer does not yet verify its HMAC permits; all live order writes remain blocked.",
       "category": "orchestration",
       "tags": [
         "chatgpt-controller",
@@ -14,19 +14,19 @@
         "no-autonomy",
         "trading",
         "kucoin",
+        "spot",
         "futures",
         "market-data",
         "private-read",
-        "conditional-live",
-        "hmac-risk-permit",
+        "risk-gate-pending",
         "loopback-only"
       ],
       "source": {
         "url": "https://github.com/h0596999198-art/AI-SKILLS-INTELLIGENCE",
         "path": "skills/trading-universe-openclaw/SKILL.md"
       },
-      "revision": "44dc41b4ec9359b18f59464294a0db5ded342340",
-      "content_sha256": "55d47d29eabee80135b599ce2640c2a1200063b24f9eb28303268a78f0fb10ab",
+      "revision": "6e99f526d58eb736c18e5a87ec24832c67012bad",
+      "content_sha256": "54e0490d7998de83b625f3cc290f072679ea14cfa810fb29d1fdf525feb4582d",
       "status": "discovered"
     }
   ]
