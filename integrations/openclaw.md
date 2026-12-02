@@ -21,15 +21,20 @@ The local services are loopback-only:
 
 OpenClaw calls the bridge as `termux_bridge`; ChatGPT invokes exact tool names through the Gateway. The Gateway's local tool policy remains authoritative. Never expose these local services through a public interface or unauthenticated tunnel.
 
-## Implemented Futures permit path
+## Risk authorization status
 
-The bridge's `kucoin_place_order` client calls the Trading API `POST /v1/execution/authorize` before any Futures entry. The Trading API independently reads the dedicated account credentials, verifies Classic mode and API scopes, reads current account/positions and live market quality, checks the persistent risk ledger and all configured limits, and issues a short-lived HMAC permit bound to the exact order intent. The bridge verifies the signature, issuer, audience, expiry, nonce, and every order field before submitting a combined Futures TP/SL order.
+The Trading API has a live risk-authorization endpoint and a signed, short-lived permit contract. However, the published bridge branch's `lib/kucoin-trading.mjs` does not yet call that endpoint or verify the permit before KuCoin order submission. Therefore the end-to-end live execution path is incomplete.
 
-The Trading API is an authorizer only; the bridge remains the sole KuCoin order writer. Spot and Margin entry and Spot amendment remain blocked pending their own risk gates. Regular Futures order cancellation is separately gated by the bridge live switch and account/API checks.
+All place/cancel/amend tools remain blocked in this skill until the bridge:
+1. Requests a permit before every live Futures entry.
+2. Verifies HMAC signature, issuer, audience, expiry, nonce, and exact order-field binding.
+3. Rejects denied, expired, replayed, mismatched, or unavailable permits without sending any KuCoin request.
+4. Reconciles order acknowledgement, final status, fills, fees, and positions.
+5. Passes mocked integration tests for both approval and every denial/failure case.
 
 ## Current local activation state
 
-The code path is implemented, but the inspected local environment is deliberately fail-closed:
+The inspected local runtime is fail-closed:
 - Bridge `KUCOIN_LIVE_TRADING_ENABLED=false`.
 - Bridge `KUCOIN_MAX_FUTURES_ORDER_SIZE` is unset.
 - Trading API `LIVE_TRADING_ENABLED=false`.
@@ -51,7 +56,7 @@ Permanent prohibitions: withdrawals, transfers (including internal/sub-account t
 2. Review the skill and consumer contract locally.
 3. Confirm the local OpenClaw Gateway is authenticated and bound to loopback.
 4. Configure the bridge using the guarded local tool; verify the Streamable HTTP MCP probe.
-5. Enable only the reviewed tool set.
+5. Keep all order-write tools blocked until the published bridge code calls the Trading API permit endpoint and verifies signed permits.
 6. Configure a dedicated intended KuCoin account credential file, complete every live risk limit, confirm the initial equity baseline, and verify both local runtime switches remain disabled until those checks are reviewed.
 7. Only then enable both switches and confirm `GET /v1/execution/status` reports permit issuance enabled.
 
