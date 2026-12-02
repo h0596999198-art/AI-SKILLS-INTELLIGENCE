@@ -1,82 +1,86 @@
 ---
 name: trading-universe-control
-description: Read-only OpenClaw skill for observing the local TRADING-AI-UNIVERSE engine and KuCoin market data. It does not place or manage orders.
+description: ChatGPT-directed OpenClaw execution contract for the existing TRADING-AI-UNIVERSE service. OpenClaw executes exact commands selected by ChatGPT and never makes independent trading decisions.
 ---
 
-# Trading Universe — OpenClaw Control Skill
+# Trading Universe — ChatGPT Command / OpenClaw Executor
 
-## Authority
+## Authority and decision ownership
 
-OpenClaw is the sole controller for this integration. This skill is a read-only observation interface to the existing local `TRADING-AI-UNIVERSE` API. It is not an exchange execution adapter and must not create a second agent controller.
+**ChatGPT is the sole central controller.** ChatGPT owns strategy selection, market interpretation, risk decisions, order intent, code-change requests, and every command. OpenClaw is a subordinate execution plane only. It must execute one exact, explicitly named tool call selected by ChatGPT and return the result. It must not reinterpret the request, choose a trade, alter strategy parameters, change risk limits, or start autonomous trading.
+
+Do not use an OpenClaw agent/model turn as a second decision-maker. The supported control path is ChatGPT → authenticated Termux bridge → OpenClaw Gateway single-tool invocation → one named tool → result to ChatGPT.
 
 ## Connection boundary
 
-- Use only the local API base URL `http://127.0.0.1:8000`.
-- Never use a LAN address, public URL, tunnel, proxy, or alternate host.
-- Use HTTP `GET` only. Do not send POST, PUT, PATCH, or DELETE requests.
-- If the API is unreachable, report it as unavailable. Do not start services, change configuration, or try another host without an explicit operator instruction.
-- Do not read environment files, credential files, OpenClaw auth tokens, shell history, process environments, or private key material.
+- Trading engine API: `http://127.0.0.1:8000` only.
+- OpenClaw Gateway: `http://127.0.0.1:18789` only.
+- Termux bridge: `http://127.0.0.1:8787` only.
+- Never use LAN addresses, public URLs, tunnels, proxies, or alternate hosts for these local control surfaces.
+- Invoke tools only through the authenticated bridge and OpenClaw Gateway tool policy.
+- Never call KuCoin REST directly from this skill or bypass the bridge.
+- Never read environment files, credential files, OpenClaw tokens, shell history, process environments, or private key material.
 - Never copy credentials, account payloads, private logs, or project files into this registry.
 
-## Permitted read-only endpoints
+## Permitted read-only observation
 
 General health and status:
-- `GET /health`
-- `GET /v1/status`
-- `GET /v1/model/status`
-- `GET /v1/strategies`
+- Trading API `GET /health`, `GET /v1/status`, `GET /v1/model/status`, `GET /v1/strategies`
+- Opportunity scan and monitor status
+- KuCoin Spot and Futures public market data: klines, quotes, depth, symbol/contract metadata, funding, and mark price
+- Optional private KuCoin Futures account and position reads, only when locally enabled
 
-KuCoin Spot public market data:
-- `GET /v1/market-data/kucoin-spot/health`
-- `GET /v1/market-data/kucoin-spot/klines`
-- `GET /v1/market-data/kucoin-spot/quote`
-- `GET /v1/market-data/kucoin-spot/depth`
-- `GET /v1/market-data/kucoin-spot/symbol`
+Bridge read tools (via OpenClaw's configured `termux_bridge` MCP server):
+- `termux_bridge__kucoin_api_key_permissions`
+- `termux_bridge__kucoin_account_mode`
+- `termux_bridge__kucoin_spot_accounts`
+- `termux_bridge__kucoin_spot_open_orders`
+- `termux_bridge__kucoin_futures_account`
+- `termux_bridge__kucoin_futures_positions`
+- `termux_bridge__kucoin_get_order`
+- `termux_bridge__kucoin_spot_ticker`
+- `termux_bridge__kucoin_futures_ticker`
 
-KuCoin Futures public market data:
-- `GET /v1/market-data/kucoin-futures/health`
-- `GET /v1/market-data/kucoin-futures/klines`
-- `GET /v1/market-data/kucoin-futures/quote`
-- `GET /v1/market-data/kucoin-futures/depth`
-- `GET /v1/market-data/kucoin-futures/contract`
-- `GET /v1/market-data/kucoin-futures/funding-rate`
-- `GET /v1/market-data/kucoin-futures/mark-price`
-- `GET /v1/derivatives/context`
+Private account data must remain local. Summarize only the minimum information needed for ChatGPT's decision; never write balances, positions, fills, fees, or account responses into the registry, public logs, or another project.
 
-Opportunity observation:
-- `GET /v1/opportunities/scan`
-- `GET /v1/opportunities/monitor/status`
+## Trading write permissions — blocked pending Risk Gate integration
 
-Private account observation is optional and must be enabled by the local operator in the trading runtime:
-- `GET /v1/private/kucoin-futures/status`
-- `GET /v1/private/kucoin-futures/account-overview`
-- `GET /v1/private/kucoin-futures/positions`
-- `GET /v1/private/kucoin-futures/capital-check`
+The bridge contains typed KuCoin Classic order tools, but the local `TRADING-AI-UNIVERSE` RiskGate currently reports simulation-only decisions and has no verified live order route. Therefore this skill **does not authorize live writes yet**.
 
-Do not expose private account responses in public messages, logs, the registry, or other projects. Summarize only the minimum information needed for the operator.
+Blocked until a verified, tested Trading API risk-authorization path is integrated:
+- `termux_bridge__kucoin_place_order`
+- `termux_bridge__kucoin_cancel_order`
+- `termux_bridge__kucoin_amend_spot_order`
+
+Do not invoke these tools directly as a workaround. When the live Risk Gate integration is complete, the contract must be updated and tested before these tools are enabled through OpenClaw. ChatGPT will then provide the exact order parameters; OpenClaw still will not select trades or manage strategy autonomously.
+
+## Hard financial prohibitions
+
+These are permanent:
+- No withdrawals or transfers, including internal transfers or sub-account transfers.
+- No deposits, wallet movement, Earn, borrowing, repayment, leverage changes, or account-mode changes.
+- No changes to KuCoin API permissions.
+- No disabling size caps, risk checks, kill switches, stale-data guards, or idempotency controls.
+
+The KuCoin bridge independently enforces Classic account mode, market-specific API permissions, credential-file mode 600, positive size caps, explicit per-action confirmation, and rejection of withdrawal/transfer permissions. Margin auto-borrow and auto-repay remain disabled.
 
 ## Decision and reporting rules
 
-1. Check `/health` and `/v1/status` before reporting system state.
-2. Treat `live_trading_enabled: false`, missing execution routes, unavailable services, stale data, and missing risk state as hard blockers.
-3. Treat opportunity scores as deterministic confluence scores, not probabilities of profit or guarantees.
-4. Distinguish public market data, private read-only account data, simulated ledger data, and live execution. Never conflate them.
-5. State symbol, venue, market type, timeframe, observation timestamp, and data warnings when presenting a market observation.
-6. If a response is incomplete, stale, inconsistent, or unavailable, report the limitation instead of filling gaps with assumptions.
-7. Do not invent balances, positions, fills, fees, PnL, stop levels, or execution status.
+1. Check Trading API and OpenClaw health before reporting system state.
+2. Treat unavailable services, stale market data, missing account state, disabled live trading, missing Risk Gate authorization, or policy denials as hard blockers.
+3. Treat opportunity scores as deterministic confluence scores, not probabilities or guarantees.
+4. Distinguish public market data, private account data, paper ledger, backtest, and live execution.
+5. State symbol, venue, market type, timeframe, observation timestamp, and data warnings.
+6. Never invent balances, positions, fills, fees, PnL, stop levels, or execution status.
+7. A successful order submission acknowledgement is not proof of fill; reconcile the order and fills separately.
 
-## Hard prohibitions
+## Prohibited execution surfaces
 
-- No live order placement, amendment, cancellation, liquidation, or position management.
-- No paper-ledger mutations or simulated order submissions through this skill.
-- No withdrawal, transfer, deposit, wallet movement, Earn, borrowing, repayment, leverage change, or account-mode change.
-- No enabling live trading, changing risk limits, changing API permissions, or editing project configuration.
-- No direct KuCoin API calls or bypass of the local API.
-- No shell execution, file writes, browser automation, arbitrary code execution, or delegation of these powers to a sub-agent.
-- No claim that a trade was submitted or completed.
-
-If the operator asks for an action outside this read-only contract, explain that the current trading API does not expose a verified live execution interface and stop. Never attempt a direct exchange REST call as a workaround.
+- No autonomous agent turns, background strategies, heartbeat trading, cron trading, or sub-agent delegation.
+- No shell execution, arbitrary code execution, browser automation, unrestricted file writes, or direct KuCoin REST calls through this skill.
+- No risk-policy edits or live-mode enablement.
+- No claim that an order was submitted or completed unless the exact tool result confirms it.
 
 ## Runtime activation
 
-This document is a registry candidate, not an installed or activated OpenClaw skill. A local administrator must independently review it, verify the local API contract and OpenClaw tool policy, and explicitly install/enable it in the local OpenClaw workspace. Registry publication does not grant runtime permissions.
+This is a registry candidate, not an installed or activated OpenClaw skill. A local administrator must review the candidate, verify all referenced APIs and the Gateway tool policy, configure the loopback bridge, and explicitly enable the approved capability set. Registry publication does not grant runtime permissions.
