@@ -6,7 +6,7 @@
     {
       "id": "trading-universe-openclaw",
       "name": "Trading Universe — ChatGPT Controller / OpenClaw Executor",
-      "description": "ChatGPT-controlled OpenClaw execution contract for local TRADING-AI-UNIVERSE observations. Private reads are gated locally; live order writes remain blocked until the Trading API Risk Gate is wired and verified.",
+      "description": "ChatGPT-controlled OpenClaw executor candidate for TRADING-AI-UNIVERSE. The Trading API now issues Futures HMAC risk permits; live order writes remain blocked until Bridge end-to-end tests and dedicated demo-account risk configuration are complete.",
       "category": "orchestration",
       "tags": [
         "chatgpt-controller",
@@ -25,8 +25,8 @@
         "url": "https://github.com/h0596999198-art/AI-SKILLS-INTELLIGENCE",
         "path": "skills/trading-universe-openclaw/SKILL.md"
       },
-      "revision": "230e173d67ab5ecc8cce40fcb8a568a04758ef98",
-      "content_sha256": "020dc4a7736bc59345fccb0b847e5f7768e56a5c37bdfc0adb56b3c92bf24e1f",
+      "revision": "c880818bd27719eeddad368688d7051c9e46a1af",
+      "content_sha256": "dfb4a58891597b127126cfc81f54864bcc796a8de069d9892448577e20c20932",
       "status": "discovered"
     }
   ]
