@@ -2,5 +2,29 @@
   "schema_version": "1.0",
   "registry": "AI-SKILLS-INTELLIGENCE",
   "generated_at": null,
-  "skills": []
+  "skills": [
+    {
+      "id": "trading-universe-openclaw",
+      "name": "Trading Universe OpenClaw Control",
+      "description": "Read-only OpenClaw skill candidate for observing the local TRADING-AI-UNIVERSE API and KuCoin Spot/Futures market data. It cannot submit or mutate orders, execute code, or change risk policy.",
+      "category": "orchestration",
+      "tags": [
+        "openclaw",
+        "trading",
+        "kucoin",
+        "spot",
+        "futures",
+        "market-data",
+        "read-only",
+        "risk-observation"
+      ],
+      "source": {
+        "url": "https://github.com/h0596999198-art/AI-SKILLS-INTELLIGENCE",
+        "path": "skills/trading-universe-openclaw/SKILL.md"
+      },
+      "revision": "d167400b7b8eff4d4dc829fa6ee96c6452bec0e5",
+      "content_sha256": "b97cf6131b62f1b945202f08e523eaf6745cb15d38307fa3e5045fa581e46703",
+      "status": "discovered"
+    }
+  ]
 }
