@@ -1,5 +1,5 @@
 {
-  "contract_version": "1.2",
+  "contract_version": "1.3",
   "consumer": "OpenClaw",
   "controller": "ChatGPT",
   "executor": "OpenClaw",
@@ -26,36 +26,16 @@
     "kucoin_futures_positions",
     "kucoin_get_order",
     "kucoin_spot_ticker",
-    "kucoin_futures_ticker",
-    "kucoin_place_order",
-    "kucoin_cancel_order"
+    "kucoin_futures_ticker"
   ],
-  "conditional_write_scope": {
-    "kucoin_place_order": "FUTURES MARKET only; UNIT contracts; ISOLATED margin; BOTH position side; stop loss and take profit required; Trading API signed permit must pass",
-    "kucoin_cancel_order": "Regular Futures orders only; exact order ID required; verify final status separately"
-  },
-  "blocked_bridge_tools": [
-    "kucoin_amend_spot_order",
-    "SPOT order entry",
-    "MARGIN order entry",
-    "SPOT/MARGIN cancellation through this skill"
+  "blocked_bridge_tools_until_risk_gate_integration": [
+    "kucoin_place_order",
+    "kucoin_cancel_order",
+    "kucoin_amend_spot_order"
   ],
   "allow_live_order_submission": false,
   "allow_order_cancellation": false,
   "allow_paper_order_submission": false,
-  "live_runtime_requirements": [
-    "Bridge KUCOIN_LIVE_TRADING_ENABLED=true",
-    "Bridge KUCOIN_MAX_FUTURES_ORDER_SIZE set to a positive reviewed cap",
-    "Trading API LIVE_TRADING_ENABLED=true",
-    "Trading API PRIVATE_EXCHANGE_ACCESS_ENABLED=true",
-    "Dedicated KUCOIN_CREDENTIALS_FILE for the intended account, regular file mode 0600",
-    "KUCOIN_TRADING_ACCOUNT_PROFILE=kucoin-classic-futures",
-    "Matching local TRADING_ENGINE_API_TOKEN and TRADING_ENGINE_SHARED_SECRET of at least 32 bytes",
-    "All TRADING_MAX_* risk policy values explicitly configured",
-    "TRADING_LIVE_RISK_POLICY_CONFIRMED=true",
-    "TRADING_LIVE_RISK_BASELINE_CONFIRMED=true",
-    "A valid short-lived HMAC permit for the exact order"
-  ],
   "private_account_reads_require_local_enablement": true,
   "allow_withdrawals": false,
   "allow_transfers": false,
@@ -71,5 +51,5 @@
   "credential_boundary": "KuCoin credentials remain only in the local TRADING-AI-UNIVERSE/Termux bridge runtime and are never copied to OpenClaw skill files or this registry.",
   "consumer_data_boundary": "ChatGPT requests exact tools through OpenClaw. OpenClaw executes only under its local Gateway policy. Private account responses remain local and must not be written to this registry, public logs, telemetry, or other projects.",
   "activation": "manual_local_review_and_enablement_required",
-  "status_note": "ChatGPT is the sole controller and OpenClaw is an executor only. The Futures permit path is implemented; current runtime switches, credentials path, and live risk limits are incomplete, so live order submission remains disabled."
+  "status_note": "ChatGPT is the sole controller and OpenClaw is an executor only. The Trading API risk authorization endpoint exists, but the published bridge order writer does not yet verify its HMAC permits; all live writes remain blocked."
 }
