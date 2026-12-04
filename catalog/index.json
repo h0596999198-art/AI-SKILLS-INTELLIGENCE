@@ -2,5 +2,32 @@
   "schema_version": "1.0",
   "registry": "AI-SKILLS-INTELLIGENCE",
   "generated_at": null,
-  "skills": []
+  "skills": [
+    {
+      "id": "trading-universe-openclaw",
+      "name": "Trading Universe — ChatGPT Controller / OpenClaw Executor",
+      "description": "ChatGPT-controlled OpenClaw observation candidate for TRADING-AI-UNIVERSE. The Trading API has a risk-authorization endpoint, but the published bridge order writer does not yet verify its HMAC permits; all live order writes remain blocked.",
+      "category": "orchestration",
+      "tags": [
+        "chatgpt-controller",
+        "openclaw-executor",
+        "no-autonomy",
+        "trading",
+        "kucoin",
+        "spot",
+        "futures",
+        "market-data",
+        "private-read",
+        "risk-gate-pending",
+        "loopback-only"
+      ],
+      "source": {
+        "url": "https://github.com/h0596999198-art/AI-SKILLS-INTELLIGENCE",
+        "path": "skills/trading-universe-openclaw/SKILL.md"
+      },
+      "revision": "6e99f526d58eb736c18e5a87ec24832c67012bad",
+      "content_sha256": "54e0490d7998de83b625f3cc290f072679ea14cfa810fb29d1fdf525feb4582d",
+      "status": "discovered"
+    }
+  ]
 }
